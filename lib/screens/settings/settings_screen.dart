@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../auth/login_screen.dart';
+import '../home/home_management_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -155,7 +156,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
     );
   }
 
@@ -273,7 +273,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             icon: Icons.home_outlined,
             title: 'จัดการบ้านของฉัน',
             onTap: () {
-              _showMessage('ฟังก์ชันนี้กำลังพัฒนา');
+              Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const HomeManagementScreen(),
+                ),
+              );
             },
           ),
           _buildDivider(),
@@ -284,14 +289,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             title: 'ภาษา',
             trailingText: _selectedLanguage,
             onTap: _showLanguageDialog,
-          ),
-          _buildDivider(),
-          _buildSettingTile(
-            icon: Icons.help_outline_rounded,
-            title: 'ช่วยเหลือ',
-            onTap: () {
-              _showMessage('ฟังก์ชันนี้กำลังพัฒนา');
-            },
           ),
           _buildDivider(),
           _buildSettingTile(
@@ -454,78 +451,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
       ),
     );
-  }
-
-  Widget _buildBottomNavigationBar() {
-    return NavigationBar(
-      height: 70,
-      selectedIndex: 4,
-      onDestinationSelected: _onBottomNavigationTap,
-      backgroundColor: const Color(0xFF0A222B),
-      indicatorColor: primaryColor.withValues(alpha: 0.16),
-      labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(
-            Icons.home_rounded,
-            color: primaryColor,
-          ),
-          label: 'หน้าหลัก',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.devices_outlined),
-          selectedIcon: Icon(
-            Icons.devices_rounded,
-            color: primaryColor,
-          ),
-          label: 'อุปกรณ์',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.bar_chart_outlined),
-          selectedIcon: Icon(
-            Icons.bar_chart_rounded,
-            color: primaryColor,
-          ),
-          label: 'สถิติ',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.notifications_none_rounded),
-          selectedIcon: Icon(
-            Icons.notifications_rounded,
-            color: primaryColor,
-          ),
-          label: 'แจ้งเตือน',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.settings_outlined),
-          selectedIcon: Icon(
-            Icons.settings_rounded,
-            color: primaryColor,
-          ),
-          label: 'ตั้งค่า',
-        ),
-      ],
-    );
-  }
-
-  void _onBottomNavigationTap(int index) {
-    switch (index) {
-      case 0:
-        Navigator.of(context).pop();
-        break;
-      case 1:
-        _showMessage('หน้าอุปกรณ์กำลังพัฒนา');
-        break;
-      case 2:
-        _showMessage('หน้าสถิติกำลังพัฒนา');
-        break;
-      case 3:
-        _showMessage('หน้าแจ้งเตือนกำลังพัฒนา');
-        break;
-      case 4:
-        break;
-    }
   }
 
   Future<void> _showEditProfileDialog() async {

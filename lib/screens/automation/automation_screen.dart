@@ -8,570 +8,125 @@ class AutomationScreen extends StatefulWidget {
 }
 
 class _AutomationScreenState extends State<AutomationScreen> {
-  int _selectedTab = 0;
-  int _selectedBottomIndex = 3;
-
   static const Color backgroundColor = Color(0xFF071C24);
-  static const Color cardColor = Color(0xFF102A33);
+  static const Color cardColor = Color(0xFF102C36);
   static const Color primaryColor = Color(0xFF41D6C3);
-  static const Color secondaryTextColor = Color(0xFF8FA8AE);
 
-  final List<AutomationRule> _rules = <AutomationRule>[
-    AutomationRule(
+  final List<AutomationItem> _automations = [
+    AutomationItem(
       title: 'ออกจากบ้าน',
-      subtitle: 'ปิดเครื่องใช้ไฟฟ้า, ล็อกประตู',
+      description: 'ปิดไฟ เครื่องปรับอากาศ และอุปกรณ์ทั้งหมด',
       icon: Icons.directions_walk_rounded,
+      iconColor: Colors.orange,
       isEnabled: true,
+      schedule: 'เมื่อไม่มีคนอยู่ในบ้าน',
     ),
-    AutomationRule(
+    AutomationItem(
       title: 'กลับบ้าน',
-      subtitle: 'เปิดไฟห้องรับแขก, เปิดแอร์ 24°C',
+      description: 'เปิดไฟห้องนั่งเล่นและเครื่องปรับอากาศ',
       icon: Icons.home_rounded,
+      iconColor: primaryColor,
       isEnabled: true,
+      schedule: 'ทุกวัน เวลา 18:00 น.',
     ),
-    AutomationRule(
+    AutomationItem(
       title: 'ก่อนนอน',
-      subtitle: 'ปิดไฟ, ปิดแอร์, เปิดโหมดประหยัด',
-      icon: Icons.nightlight_round,
-      isEnabled: true,
-    ),
-    AutomationRule(
-      title: 'ประหยัดพลังงาน',
-      subtitle: 'ปิดอุปกรณ์เมื่อใช้พลังงานสูงเกินกำหนด',
-      icon: Icons.savings_outlined,
+      description: 'ปิดไฟชั้นล่างและปรับแอร์เป็น 25°C',
+      icon: Icons.bedtime_rounded,
+      iconColor: Colors.indigoAccent,
       isEnabled: false,
+      schedule: 'ทุกวัน เวลา 22:30 น.',
+    ),
+    AutomationItem(
+      title: 'ประหยัดพลังงาน',
+      description: 'ปิดอุปกรณ์ที่ไม่ได้ใช้งานเมื่อใช้ไฟสูง',
+      icon: Icons.eco_rounded,
+      iconColor: Colors.lightGreenAccent,
+      isEnabled: true,
+      schedule: 'เมื่อกำลังไฟเกิน 2,500 W',
     ),
   ];
 
-  final List<AutomationRule> _schedules = <AutomationRule>[
-    AutomationRule(
-      title: 'เปิดแอร์ตอนเย็น',
-      subtitle: 'ทุกวัน เวลา 18:00 น.',
-      icon: Icons.schedule_rounded,
-      isEnabled: true,
-    ),
-    AutomationRule(
-      title: 'ปิดไฟหน้าบ้าน',
-      subtitle: 'ทุกวัน เวลา 06:00 น.',
-      icon: Icons.lightbulb_outline_rounded,
-      isEnabled: true,
-    ),
-  ];
-
-  List<AutomationRule> get _currentItems {
-    return _selectedTab == 0 ? _rules : _schedules;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: backgroundColor,
-      appBar: AppBar(
-        backgroundColor: backgroundColor,
-        elevation: 0,
-        foregroundColor: Colors.white,
-        leading: IconButton(
-          onPressed: () {
-            Navigator.maybePop(context);
-          },
-          icon: const Icon(Icons.menu_rounded),
-        ),
-        title: const Text(
-          'อัตโนมัติ',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        actions: [
-          IconButton(
-            tooltip: 'เพิ่มกฎอัตโนมัติ',
-            onPressed: _showAddAutomationDialog,
-            icon: const Icon(
-              Icons.add_rounded,
-              color: Colors.white,
-            ),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildTabs(),
-            const SizedBox(height: 10),
-            Expanded(
-              child: _currentItems.isEmpty
-                  ? _buildEmptyState()
-                  : ListView.separated(
-                      padding: const EdgeInsets.fromLTRB(
-                        16,
-                        6,
-                        16,
-                        24,
-                      ),
-                      itemCount: _currentItems.length,
-                      separatorBuilder: (_, __) {
-                        return const SizedBox(height: 10);
-                      },
-                      itemBuilder: (
-                        BuildContext context,
-                        int index,
-                      ) {
-                        return _buildAutomationCard(
-                          _currentItems[index],
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
-    );
-  }
-
-  Widget _buildTabs() {
-    const List<String> tabs = <String>[
-      'สถานการณ์',
-      'ตั้งเวลา',
-    ];
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Container(
-        height: 42,
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: cardColor,
-          borderRadius: BorderRadius.circular(10),
-        ),
-        child: Row(
-          children: List<Widget>.generate(
-            tabs.length,
-            (int index) {
-              final bool isSelected = _selectedTab == index;
-
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedTab = index;
-                    });
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? primaryColor.withValues(alpha: 0.14)
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: isSelected
-                            ? primaryColor
-                            : Colors.transparent,
-                      ),
-                    ),
-                    child: Text(
-                      tabs[index],
-                      style: TextStyle(
-                        color: isSelected
-                            ? primaryColor
-                            : secondaryTextColor,
-                        fontSize: 12,
-                        fontWeight: isSelected
-                            ? FontWeight.w700
-                            : FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              );
-            },
-          ),
-        ),
+  void _showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: cardColor,
+        behavior: SnackBarBehavior.floating,
       ),
     );
   }
 
-  Widget _buildAutomationCard(AutomationRule rule) {
-    return Material(
-      color: cardColor,
-      borderRadius: BorderRadius.circular(14),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(14),
-        onTap: () {
-          _showAutomationDetails(rule);
-        },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: 14,
-            vertical: 13,
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: rule.isEnabled
-                      ? primaryColor.withValues(alpha: 0.14)
-                      : Colors.white.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  rule.icon,
-                  color: rule.isEnabled
-                      ? primaryColor
-                      : secondaryTextColor,
-                  size: 23,
-                ),
-              ),
-              const SizedBox(width: 13),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      rule.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      rule.subtitle,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: secondaryTextColor,
-                        fontSize: 11,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Transform.scale(
-                scale: 0.85,
-                child: Switch(
-                  value: rule.isEnabled,
-                  activeTrackColor: primaryColor,
-                  activeThumbColor: Colors.white,
-                  inactiveTrackColor:
-                      const Color(0xFF33484E),
-                  inactiveThumbColor:
-                      const Color(0xFF9BA9AC),
-                  onChanged: (bool value) {
-                    setState(() {
-                      rule.isEnabled = value;
-                    });
-
-                    ScaffoldMessenger.of(context)
-                      ..hideCurrentSnackBar()
-                      ..showSnackBar(
-                        SnackBar(
-                          behavior: SnackBarBehavior.floating,
-                          content: Text(
-                            value
-                                ? 'เปิดใช้งาน ${rule.title} แล้ว'
-                                : 'ปิดใช้งาน ${rule.title} แล้ว',
-                          ),
-                        ),
-                      );
-                  },
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildEmptyState() {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.auto_awesome_motion_outlined,
-            color: secondaryTextColor,
-            size: 50,
-          ),
-          SizedBox(height: 12),
-          Text(
-            'ยังไม่มีกฎอัตโนมัติ',
-            style: TextStyle(
-              color: secondaryTextColor,
-              fontSize: 14,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF0A222B),
-        border: Border(
-          top: BorderSide(
-            color: Color(0xFF17383F),
-          ),
-        ),
-      ),
-      child: SafeArea(
-        child: BottomNavigationBar(
-          currentIndex: _selectedBottomIndex,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          selectedItemColor: primaryColor,
-          unselectedItemColor: secondaryTextColor,
-          selectedLabelStyle: const TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelStyle: const TextStyle(
-            fontSize: 10,
-          ),
-          onTap: _onBottomNavigationTap,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home_rounded),
-              label: 'หน้าหลัก',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.devices_other_outlined),
-              activeIcon: Icon(Icons.devices_other_rounded),
-              label: 'อุปกรณ์',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.bar_chart_outlined),
-              activeIcon: Icon(Icons.bar_chart_rounded),
-              label: 'สถิติ',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.auto_awesome_motion_outlined),
-              activeIcon: Icon(Icons.auto_awesome_motion_rounded),
-              label: 'อัตโนมัติ',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings_outlined),
-              activeIcon: Icon(Icons.settings_rounded),
-              label: 'ตั้งค่า',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _onBottomNavigationTap(int index) {
-    if (index == _selectedBottomIndex) {
+  void _runAutomation(AutomationItem item) {
+    if (!item.isEnabled) {
+      _showMessage('กรุณาเปิดใช้งานสถานการณ์ก่อน');
       return;
     }
 
-    switch (index) {
-      case 0:
-        Navigator.maybePop(context);
-        break;
-      case 1:
-        _showPageNotReady('หน้าอุปกรณ์');
-        break;
-      case 2:
-        _showPageNotReady('หน้าสถิติ');
-        break;
-      case 3:
-        setState(() {
-          _selectedBottomIndex = 3;
-        });
-        break;
-      case 4:
-        _showPageNotReady('หน้าตั้งค่า');
-        break;
-    }
+    _showMessage('เริ่มใช้งานสถานการณ์ “${item.title}” แล้ว');
   }
 
-  void _showPageNotReady(String pageName) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('$pageName กำลังพัฒนา'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-  }
-
-  Future<void> _showAddAutomationDialog() async {
-    final TextEditingController titleController =
-        TextEditingController();
-    final TextEditingController subtitleController =
-        TextEditingController();
-
-    final bool? shouldAdd = await showDialog<bool>(
-      context: context,
-      builder: (BuildContext dialogContext) {
-        return AlertDialog(
-          backgroundColor: cardColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          title: const Text(
-            'เพิ่มกฎอัตโนมัติ',
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: titleController,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  labelText: 'ชื่อกฎ',
-                  labelStyle: TextStyle(
-                    color: secondaryTextColor,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: subtitleController,
-                maxLines: 2,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  labelText: 'รายละเอียด',
-                  labelStyle: TextStyle(
-                    color: secondaryTextColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, false);
-              },
-              child: const Text('ยกเลิก'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(dialogContext, true);
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primaryColor,
-                foregroundColor: backgroundColor,
-              ),
-              child: const Text('เพิ่ม'),
-            ),
-          ],
-        );
-      },
-    );
-
-    final String title = titleController.text.trim();
-    final String subtitle = subtitleController.text.trim();
-
-    titleController.dispose();
-    subtitleController.dispose();
-
-    if (shouldAdd != true || title.isEmpty || subtitle.isEmpty) {
-      return;
-    }
-
-    setState(() {
-      final AutomationRule newRule = AutomationRule(
-        title: title,
-        subtitle: subtitle,
-        icon: _selectedTab == 0
-            ? Icons.auto_awesome_motion_rounded
-            : Icons.schedule_rounded,
-        isEnabled: true,
-      );
-
-      if (_selectedTab == 0) {
-        _rules.add(newRule);
-      } else {
-        _schedules.add(newRule);
-      }
-    });
-  }
-
-  void _showAutomationDetails(AutomationRule rule) {
+  void _addAutomation() {
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: cardColor,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(
-          top: Radius.circular(24),
-        ),
-      ),
-      builder: (BuildContext sheetContext) {
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (bottomSheetContext) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(
+            padding: EdgeInsets.fromLTRB(
               20,
-              18,
+              5,
               20,
-              28,
+              20 + MediaQuery.of(bottomSheetContext).viewInsets.bottom,
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: 44,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white24,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Icon(
-                  rule.icon,
+                const Icon(
+                  Icons.add_task_rounded,
                   color: primaryColor,
-                  size: 42,
+                  size: 48,
                 ),
                 const SizedBox(height: 12),
-                Text(
-                  rule.title,
-                  style: const TextStyle(
+                const Text(
+                  'เพิ่มสถานการณ์ใหม่',
+                  style: TextStyle(
                     color: Colors.white,
-                    fontSize: 18,
+                    fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 const SizedBox(height: 8),
-                Text(
-                  rule.subtitle,
+                const Text(
+                  'ระบบเพิ่มและบันทึกสถานการณ์ลงฐานข้อมูล\nจะพัฒนาในขั้นตอนเชื่อมต่อ Firestore',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: secondaryTextColor,
-                    fontSize: 13,
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: 14,
+                    height: 1.5,
                   ),
                 ),
-                const SizedBox(height: 18),
-                Text(
-                  rule.isEnabled
-                      ? 'สถานะ: เปิดใช้งาน'
-                      : 'สถานะ: ปิดใช้งาน',
-                  style: TextStyle(
-                    color: rule.isEnabled
-                        ? primaryColor
-                        : secondaryTextColor,
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: ElevatedButton(
+                    onPressed: () {
+                      Navigator.pop(bottomSheetContext);
+                    },
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: backgroundColor,
+                      backgroundColor: primaryColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text(
+                      'ตกลง',
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
                   ),
                 ),
               ],
@@ -581,18 +136,416 @@ class _AutomationScreenState extends State<AutomationScreen> {
       },
     );
   }
+
+  void _showAutomationDetails(AutomationItem item) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: cardColor,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (bottomSheetContext) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 5, 22, 25),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: item.iconColor.withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Icon(
+                    item.icon,
+                    color: item.iconColor,
+                    size: 32,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  item.title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  item.description,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.schedule_rounded,
+                      color: Colors.white38,
+                      size: 17,
+                    ),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        item.schedule,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white54,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                SizedBox(
+                  width: double.infinity,
+                  height: 50,
+                  child: ElevatedButton.icon(
+                    onPressed: item.isEnabled
+                        ? () {
+                            Navigator.pop(bottomSheetContext);
+                            _runAutomation(item);
+                          }
+                        : null,
+                    icon: const Icon(Icons.play_arrow_rounded),
+                    label: Text(
+                      item.isEnabled
+                          ? 'เริ่มใช้งานตอนนี้'
+                          : 'สถานการณ์ถูกปิดอยู่',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      foregroundColor: backgroundColor,
+                      backgroundColor: primaryColor,
+                      disabledForegroundColor: Colors.white38,
+                      disabledBackgroundColor: Colors.white12,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final int enabledCount =
+        _automations.where((item) => item.isEnabled).length;
+
+    return Scaffold(
+      backgroundColor: backgroundColor,
+      appBar: AppBar(
+        backgroundColor: backgroundColor,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        title: const Text(
+          'อัตโนมัติ',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        actions: [
+          IconButton(
+            onPressed: _addAutomation,
+            tooltip: 'เพิ่มสถานการณ์',
+            icon: const Icon(
+              Icons.add_circle_outline_rounded,
+              color: primaryColor,
+            ),
+          ),
+        ],
+      ),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
+          children: [
+            _buildSummaryCard(enabledCount),
+            const SizedBox(height: 25),
+            const Text(
+              'สถานการณ์ของฉัน',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'ควบคุมอุปกรณ์หลายเครื่องพร้อมกัน',
+              style: TextStyle(
+                color: Colors.white54,
+                fontSize: 13,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ...List.generate(_automations.length, (index) {
+              final AutomationItem item = _automations[index];
+
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 13),
+                child: AutomationCard(
+                  item: item,
+                  onChanged: (value) {
+                    setState(() {
+                      item.isEnabled = value;
+                    });
+                  },
+                  onRun: () => _runAutomation(item),
+                  onTap: () => _showAutomationDetails(item),
+                ),
+              );
+            }),
+            const SizedBox(height: 8),
+            SizedBox(
+              width: double.infinity,
+              height: 53,
+              child: OutlinedButton.icon(
+                onPressed: _addAutomation,
+                icon: const Icon(Icons.add_rounded),
+                label: const Text(
+                  'เพิ่มสถานการณ์ใหม่',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: primaryColor,
+                  side: const BorderSide(color: primaryColor),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(15),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+
+      // ไม่ใส่ bottomNavigationBar ในหน้านี้
+      // เพราะ DashboardScreen เป็นผู้ควบคุมเมนูด้านล่าง
+    );
+  }
+
+  Widget _buildSummaryCard(int enabledCount) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [
+            Color(0xFF087A70),
+            Color(0xFF10565A),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 59,
+            height: 59,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: const Icon(
+              Icons.auto_awesome_rounded,
+              color: Colors.white,
+              size: 31,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'ระบบอัตโนมัติ',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  'เปิดใช้งาน $enabledCount สถานการณ์',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                const Text(
+                  'ช่วยควบคุมบ้านและลดการใช้พลังงาน',
+                  style: TextStyle(
+                    color: Colors.white60,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-class AutomationRule {
+class AutomationCard extends StatelessWidget {
+  final AutomationItem item;
+  final ValueChanged<bool> onChanged;
+  final VoidCallback onRun;
+  final VoidCallback onTap;
+
+  const AutomationCard({
+    super.key,
+    required this.item,
+    required this.onChanged,
+    required this.onRun,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const Color primaryColor = Color(0xFF41D6C3);
+
+    return Material(
+      color: const Color(0xFF102C36),
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 53,
+                height: 53,
+                decoration: BoxDecoration(
+                  color: item.iconColor.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: Icon(
+                  item.icon,
+                  color: item.iconColor,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            item.title,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        Switch(
+                          value: item.isEnabled,
+                          onChanged: onChanged,
+                          activeThumbColor: primaryColor,
+                          activeTrackColor:
+                              primaryColor.withValues(alpha: 0.35),
+                          inactiveThumbColor: Colors.white54,
+                          inactiveTrackColor: Colors.white12,
+                        ),
+                      ],
+                    ),
+                    Text(
+                      item.description,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white60,
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 9),
+                    Row(
+                      children: [
+                        const Icon(
+                          Icons.schedule_rounded,
+                          color: Colors.white38,
+                          size: 16,
+                        ),
+                        const SizedBox(width: 5),
+                        Expanded(
+                          child: Text(
+                            item.schedule,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: Colors.white38,
+                              fontSize: 11.5,
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: item.isEnabled ? onRun : null,
+                          tooltip: 'เริ่มใช้งาน',
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(
+                            Icons.play_circle_outline_rounded,
+                            color:
+                                item.isEnabled ? primaryColor : Colors.white24,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AutomationItem {
   final String title;
-  final String subtitle;
+  final String description;
   final IconData icon;
+  final Color iconColor;
+  final String schedule;
   bool isEnabled;
 
-  AutomationRule({
+  AutomationItem({
     required this.title,
-    required this.subtitle,
+    required this.description,
     required this.icon,
+    required this.iconColor,
+    required this.schedule,
     required this.isEnabled,
   });
 }

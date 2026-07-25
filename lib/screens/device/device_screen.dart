@@ -9,7 +9,6 @@ class DeviceScreen extends StatefulWidget {
 
 class _DeviceScreenState extends State<DeviceScreen> {
   int _selectedCategory = 0;
-  int _selectedBottomIndex = 1;
 
   static const Color backgroundColor = Color(0xFF071C24);
   static const Color cardColor = Color(0xFF102A33);
@@ -140,7 +139,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: _buildBottomNavigationBar(),
     );
   }
 
@@ -318,90 +316,6 @@ class _DeviceScreenState extends State<DeviceScreen> {
         ],
       ),
     );
-  }
-
-  Widget _buildBottomNavigationBar() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF0A222B),
-        border: Border(
-          top: BorderSide(
-            color: Color(0xFF17383F),
-          ),
-        ),
-      ),
-      child: SafeArea(
-        child: BottomNavigationBar(
-          currentIndex: _selectedBottomIndex,
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          selectedItemColor: primaryColor,
-          unselectedItemColor: secondaryTextColor,
-          selectedLabelStyle: const TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w600,
-          ),
-          unselectedLabelStyle: const TextStyle(
-            fontSize: 10,
-          ),
-          onTap: _onBottomNavigationTap,
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.home_outlined),
-              activeIcon: Icon(Icons.home_rounded),
-              label: 'หน้าหลัก',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.devices_other_outlined),
-              activeIcon: Icon(Icons.devices_other_rounded),
-              label: 'อุปกรณ์',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.bar_chart_outlined),
-              activeIcon: Icon(Icons.bar_chart_rounded),
-              label: 'สถิติ',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.notifications_none_rounded),
-              activeIcon: Icon(Icons.notifications_rounded),
-              label: 'แจ้งเตือน',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings_outlined),
-              activeIcon: Icon(Icons.settings_rounded),
-              label: 'ตั้งค่า',
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _onBottomNavigationTap(int index) {
-    if (index == _selectedBottomIndex) {
-      return;
-    }
-
-    switch (index) {
-      case 0:
-        Navigator.maybePop(context);
-        break;
-      case 1:
-        setState(() {
-          _selectedBottomIndex = 1;
-        });
-        break;
-      case 2:
-        _showPageNotReady('หน้าสถิติ');
-        break;
-      case 3:
-        _showPageNotReady('หน้าแจ้งเตือน');
-        break;
-      case 4:
-        _showPageNotReady('หน้าตั้งค่า');
-        break;
-    }
   }
 
   void _showPageNotReady(String pageName) {
