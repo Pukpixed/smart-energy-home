@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/auth_provider.dart';
+import '../../providers/mqtt_provider.dart';
 import '../admin/admin_dashboard_screen.dart';
-import '../dashboard/dashboard_screen.dart';
+import '../dashboard/dashboard_screen_realtime.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -156,6 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   );
                                 } else {
+                                  context.read<MQTTProvider>().connectMQTT();
                                   Navigator.pushReplacement(
                                     context,
                                     MaterialPageRoute(
@@ -218,6 +220,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                     );
                                   } else {
+                                    context.read<MQTTProvider>().connectMQTT();
                                     Navigator.pushReplacement(
                                       context,
                                       MaterialPageRoute(

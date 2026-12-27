@@ -1,0 +1,62 @@
+{
+  "project_info": {
+    "project_number": "1067405232898",
+    "project_id": "smart-energy-home-app",
+    "storage_bucket": "smart-energy-home-app.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1067405232898:android:a872ca8e81ba3eefa6901b",
+        "android_client_info": {
+          "package_name": "com.example.smart_energy_home"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1067405232898-alie4i31ur9ucto1t9dn1rcnt9iekv37.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.smart_energy_home",
+            "certificate_hash": "60cf400a4094521aba2668ac6bd5610457069972"
+          }
+        },
+        {
+          "client_id": "1067405232898-c9rci5mrf0dnq7fkk5poe9e6s2c415pq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.smart_energy_home",
+            "certificate_hash": "dd711b7426dd22a1dfd95ce3bd57dc1b268265e6"
+          }
+        },
+        {
+          "client_id": "1067405232898-l2auji1mtvp383dsq12793kmfjvt97ad.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAZgtY76azpnz_waH53lvTw19GCO5vLGBk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1067405232898-l2auji1mtvp383dsq12793kmfjvt97ad.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "1067405232898-3vulvtvboohfj4s8649tvtogk4k81lal.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.smartEnergyHome"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

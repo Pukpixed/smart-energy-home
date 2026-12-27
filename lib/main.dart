@@ -13,47 +13,31 @@ import 'providers/report_provider.dart';
 import 'providers/mqtt_provider.dart';
 
 import 'screens/auth/welcome_screen.dart';
-import 'screens/dashboard/dashboard_screen.dart';
+import 'screens/dashboard/dashboard_screen_realtime.dart';
 
-void main() async {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
 
-  runApp(
-    const SmartEnergyApp(),
-  );
+  runApp(const SmartEnergyApp());
 }
 
 class SmartEnergyApp extends StatelessWidget {
-  const SmartEnergyApp({
-    super.key,
-  });
+  const SmartEnergyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => AuthProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => DeviceProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => EnergyProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => NotificationProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ReportProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => MQTTProvider(),
-        ),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => DeviceProvider()),
+        ChangeNotifierProvider(create: (_) => EnergyProvider()),
+        ChangeNotifierProvider(create: (_) => NotificationProvider()),
+        ChangeNotifierProvider(create: (_) => ReportProvider()),
+        ChangeNotifierProvider(create: (_) => MQTTProvider()),
       ],
       child: ScreenUtilInit(
         designSize: const Size(390, 844),
@@ -77,9 +61,7 @@ class SmartEnergyApp extends StatelessWidget {
 }
 
 class AuthGate extends StatelessWidget {
-  const AuthGate({
-    super.key,
-  });
+  const AuthGate({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -87,26 +69,51 @@ class AuthGate extends StatelessWidget {
       builder: (context, auth, child) {
         if (auth.loading) {
           return const Scaffold(
-            body: Center(
-              child: CircularProgressIndicator(),
-            ),
+            body: Center(child: CircularProgressIndicator()),
           );
         }
 
-        // Firebase Current User
-
-        if (auth.isLoggedIn) {
-          final mqtt = context.read<MQTTProvider>();
-
-          if (!mqtt.connected) {
-            mqtt.connectMQTT();
-          }
-
-          return const DashboardScreen();
+        if (!auth.isLoggedIn) {
+          return const WelcomeScreen();
         }
 
-        return const WelcomeScreen();
+        return const _AuthenticatedDashboard();
       },
     );
+  }
+}
+
+// Connect once when the authenticated dashboard is mounted.
+// MQTTProvider owns the connection, reconnection and logout cleanup.
+class _AuthenticatedDashboard extends StatefulWidget {
+  const _AuthenticatedDashboard();
+
+  @override
+  State<_AuthenticatedDashboard> createState() =>
+      _AuthenticatedDashboardState();
+}
+
+class _AuthenticatedDashboardState
+    extends State<_AuthenticatedDashboard> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      final auth = context.read<AuthProvider>();
+      if (auth.loading || !auth.isLoggedIn) return;
+
+      final mqtt = context.read<MQTTProvider>();
+      if (!mqtt.connected) {
+        mqtt.connectMQTT();
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return const DashboardScreen();
   }
 }

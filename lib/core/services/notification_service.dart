@@ -18,7 +18,7 @@ class NotificationService {
     );
 
     await _plugin.initialize(
-      settings,
+      settings: settings,
       onDidReceiveNotificationResponse: _onNotificationTap,
     );
 
@@ -27,18 +27,18 @@ class NotificationService {
 
   // เมื่อผู้ใช้กด Notification
   void _onNotificationTap(NotificationResponse response) {
-    debugPrint(
-      'Notification Click: ${response.payload}',
-    );
+    debugPrint('Notification Click: ${response.payload}');
   }
 
-  // ขอ Permission Notification (Android 13+)
+  // ขอ Permission Notification สำหรับ Android 13+
   Future<void> _requestPermission() async {
     final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
         _plugin.resolvePlatformSpecificImplementation<
             AndroidFlutterLocalNotificationsPlugin>();
 
-    await androidPlugin?.requestNotificationsPermission();
+    if (androidPlugin != null) {
+      await androidPlugin.requestNotificationsPermission();
+    }
   }
 
   // แสดง Notification
@@ -55,18 +55,29 @@ class NotificationService {
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
+      enableVibration: true,
     );
 
     const NotificationDetails details = NotificationDetails(
       android: androidDetails,
     );
 
+    final int notificationId =
+        DateTime.now().millisecondsSinceEpoch.remainder(100000);
+
     await _plugin.show(
-      DateTime.now().millisecondsSinceEpoch.remainder(100000),
-      title,
-      body,
-      details,
+      id: notificationId,
+      title: title,
+      body: body,
+      notificationDetails: details,
       payload: payload,
+    );
+  }
+
+  // ยกเลิก Notification ตาม ID
+  Future<void> cancelNotification(int id) async {
+    await _plugin.cancel(
+      id: id,
     );
   }
 
